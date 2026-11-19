@@ -1,0 +1,33 @@
+{
+  "manifest_version": 3,
+  "name": "公众号一键长截图",
+  "short_name": "公众号截图",
+  "description": "微信公众号长文章滚动后逐屏截图拼接，横向轮播贴图自动逐张截图，保存文案 TXT；全部本地运行。",
+  "version": "1.2.0",
+  "minimum_chrome_version": "116",
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "debugger",
+    "downloads",
+    "offscreen",
+    "storage"
+  ],
+  "action": {
+    "default_title": "公众号一键长截图",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png"
+    }
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}

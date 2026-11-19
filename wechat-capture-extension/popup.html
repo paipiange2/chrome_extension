@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>公众号一键长截图</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <main>
+    <header><div class="logo">▣</div><div><h1>公众号一键长截图</h1><div class="subtitle">普通图文 / 图片消息 / 长文章</div></div><span class="version">v1.2</span></header>
+    <div id="page" class="page" title="当前浏览器标签页">正在检查当前页面…</div>
+    <label for="mode">截图范围</label>
+    <select id="mode">
+      <option value="auto">自动识别（推荐）</option>
+      <option value="carousel">横向贴图（逐张保存）</option>
+      <option value="smart">文章正文长截图</option>
+      <option value="full">整个网页</option>
+    </select>
+    <button id="start" type="button">📸 一键截图并保存</button>
+    <div class="status" id="status" role="status" aria-live="polite">打开公众号文章后点击即可下载 PNG</div>
+    <div class="hints">✓ 横向贴图逐张截图并保存文案<br/>✓ 长文章逐屏滚动截图拼接、防止重复第一页<br/>✓ 只保存在本机，不上传任何内容</div>
+    <footer><span>Chrome / Edge · 无需后端</span><span id="indicator"></span></footer>
+  </main>
+  <script src="popup.js"></script>
+</body>
+</html>
