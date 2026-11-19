@@ -1,4 +1,5 @@
 const btn = document.getElementById('start');
+const exportBtn = document.getElementById('export');
 const mode = document.getElementById('mode');
 const page = document.getElementById('page');
 const statusEl = document.getElementById('status');
@@ -16,8 +17,11 @@ function isSupportedUrl(url) {
 function applyStatus(item) {
   if (!item || !currentTab || item.tabId !== currentTab.id) return;
   setStatus(item.message || '正在处理…', item.state === 'error' ? 'error' : item.state === 'done' ? 'success' : '');
-  btn.disabled = item.state === 'running';
-  btn.textContent = item.state === 'running' ? '⏳ 正在截图…' : '📸 一键截图并保存';
+  const running = item.state === 'running';
+  btn.disabled = running;
+  exportBtn.disabled = running;
+  btn.textContent = running ? '⏳ 正在截图…' : '📸 一键截图并保存';
+  exportBtn.textContent = running ? '⏳ 正在导出…' : '📄 转 Word 文档';
 }
 async function init() {
   const tabs = await chrome.tabs.query({ active: true, currentWindow: true });
@@ -25,6 +29,7 @@ async function init() {
   if (!currentTab || !isSupportedUrl(currentTab.url)) {
     page.textContent = '请先打开微信公众号文章的网页链接';
     btn.disabled = true;
+    exportBtn.disabled = true;
     setStatus('无法截取 chrome:// 页面、商店或内置新标签页。', 'error');
     return;
   }
@@ -37,6 +42,7 @@ async function init() {
 btn.addEventListener('click', async () => {
   if (!currentTab || btn.disabled) return;
   btn.disabled = true;
+  exportBtn.disabled = true;
   btn.textContent = '⏳ 正在截图…';
   setStatus('正在启动，请保持原网页打开…');
   try {
@@ -44,7 +50,24 @@ btn.addEventListener('click', async () => {
     if (!result?.ok) throw new Error(result?.error || '启动失败');
   } catch (err) {
     btn.disabled = false;
+    exportBtn.disabled = false;
     btn.textContent = '📸 一键截图并保存';
+    setStatus(String(err.message || err), 'error');
+  }
+});
+exportBtn.addEventListener('click', async () => {
+  if (!currentTab || exportBtn.disabled) return;
+  exportBtn.disabled = true;
+  btn.disabled = true;
+  exportBtn.textContent = '⏳ 正在导出…';
+  setStatus('正在提取正文，请保持原网页打开…');
+  try {
+    const result = await chrome.runtime.sendMessage({ type: 'EXPORT_DOCX', tabId: currentTab.id, mode: mode.value });
+    if (!result?.ok) throw new Error(result?.error || '导出失败');
+  } catch (err) {
+    exportBtn.disabled = false;
+    btn.disabled = false;
+    exportBtn.textContent = '📄 转 Word 文档';
     setStatus(String(err.message || err), 'error');
   }
 });

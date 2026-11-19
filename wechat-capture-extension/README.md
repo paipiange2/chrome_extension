@@ -1,6 +1,16 @@
-# 公众号一键长截图 — Chrome / Edge 插件
+# 拍片哥公众号一键长截图 — Chrome / Edge 插件
 
-**当前版本：1.2.0（修复长文截图反复保存第一页的问题）**。无后端、无账号、无费用，完整源码可本地修改。
+**当前版本：1.3.0（新增一键转 Word 文档）**。无后端、无账号、无费用，完整源码可本地修改。
+
+## 效果展示
+
+一键长截图（横向贴图逐张保存 + 长文章滚动拼接）：
+
+![长截图示例](https://raw.githubusercontent.com/paipiange/chrome_extension/main/wechat-capture-extension/demo/screenshot-demo.png)
+
+一键转 Word 文档（标题 + 正文段落 + 内嵌图片，标准 `.docx`）：
+
+> 打开任意公众号文章，点「📄 转 Word 文档」，即可得到一份排版清晰的 Word 文档，正文图片按原始比例内嵌、打开即显示。文档保存在 `下载/公众号长截图/` 目录。
 
 ## 支持功能
 
@@ -8,7 +18,8 @@
 - **横向多图贴文**：识别页面底部可点击的缩略图，逐张切换并保存 `贴图_001.png`、`贴图_002.png`……；可提取时另外保存 `文案.txt`。
 - **超长文章**：按约 4200 像素一张分段保存 `_001.png`、`_002.png`……，避免超大 PNG 导致 Chrome 内存或尺寸限制。
 - **长图重复保护**：当页面滚动位置及可见 DOM 内容变化，而浏览器仍反复返回相同的渲染画面时，重试再报错；不会一直保存第一页并显示成功。
-- 截图仅保存在本地 `下载/公众号长截图/`，没有远程 API。
+- **一键转 Word 文档**：把公众号正文导出为 `.docx`，自动提取标题、小节标题、段落文字，正文图片由后台下载（通过微信防盗链）后内嵌进文档，按原始比例显示；横向贴图按「标题 + 文案 + 逐张图」导出。
+- 截图与文档仅保存在本地 `下载/公众号长截图/`，没有远程 API。
 
 ## Windows 11 安装和升级
 
@@ -71,9 +82,10 @@ python tests/verification.py
 wechat-capture-extension/
   manifest.json        Chrome MV3 声明和权限
   popup.html/css/js     界面、操作模式、进度
-  content.js            正文/贴图识别、懒加载、实际滚动
-  background.js         CDP 截图、分段控制、下载
-  offscreen.html/js     Canvas 图片拼接、PNG 下载链接
+  content.js            正文/贴图识别、懒加载、实际滚动、正文提取
+  background.js         CDP 截图、分段控制、下载、转 Word 流程
+  offscreen.html/js     Canvas 图片拼接、PNG 下载链接、docx 生成
+  libs/docx.umd.js      docx 库（离线生成 Word 文档）
   icons/                图标
   tests/                单元测试及模拟文章 Chromium 回归测试
   LICENSE               MIT

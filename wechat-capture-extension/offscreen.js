@@ -38,7 +38,8 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
         const scaleY = bitmap.height / crop.viewportHeight;
         const sx = crop.x * scaleX, sy = crop.y * scaleY;
         const sw = crop.width * scaleX, sh = crop.height * scaleY;
-        if (sx < -0.5 || sy < -0.5 || sx + sw > bitmap.width + 1 || sy + sh > bitmap.height + 1) {
+        // 容差放宽到 2px，兼容 DPR 取整与滚动条导致的细微差异
+        if (sx < -2 || sy < -2 || sx + sw > bitmap.width + 2 || sy + sh > bitmap.height + 2) {
           throw new Error(`截图裁剪超出视口边界：${bitmap.width}x${bitmap.height}`);
         }
         item.ctx.drawImage(bitmap, sx, sy, sw, sh, destX, destY, crop.width, crop.height);
@@ -95,5 +96,98 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
     }
     sendResponse({ ok: true });
   }
+  if (message.action === 'GENERATE_DOCX') {
+    (async () => {
+      const { title, blocks } = message;
+      if (!Array.isArray(blocks) || blocks.length === 0) throw new Error('没有可导出的正文内容');
+      const docx = globalThis.docx;
+      if (!docx || typeof docx.Document !== 'function') throw new Error('Word 文档组件未加载');
+      const { Document, Packer, Paragraph, TextRun, HeadingLevel, ImageRun, AlignmentType, convertInchesToTwip } = docx;
+
+      // 内容宽度（可用宽度），图片按比例缩放适配
+      const CONTENT_WIDTH = 560;   // 逻辑像素
+      const MAX_IMG_WIDTH = 560;
+      const MAX_IMG_HEIGHT = 720;
+
+      function fitImage(w, h) {
+        if (!w || !h) return { width: MAX_IMG_WIDTH, height: MAX_IMG_HEIGHT / 2 };
+        const scale = Math.min(MAX_IMG_WIDTH / w, MAX_IMG_HEIGHT / h, 1);
+        return { width: Math.round(w * scale), height: Math.round(h * scale) };
+      }
+
+      const children = [];
+      if (title) {
+        children.push(new Paragraph({
+          heading: HeadingLevel.TITLE,
+          alignment: AlignmentType.CENTER,
+          spacing: { after: convertInchesToTwip(0.2) },
+          children: [new TextRun({ text: String(title).slice(0, 200), bold: true })]
+        }));
+      }
+
+      for (const block of blocks) {
+        if (!block) continue;
+        if (block.type === 'image') {
+          const { width, height } = fitImage(block.width, block.height);
+          try {
+            children.push(new Paragraph({
+              alignment: AlignmentType.CENTER,
+              spacing: { before: convertInchesToTwip(0.08), after: convertInchesToTwip(0.08) },
+              children: [new ImageRun({
+                data: typeof block.data === 'string' ? base64ToBytes(block.data) : block.data,
+                transformation: { width, height }
+              })]
+            }));
+          } catch (_) { /* 跳过无法内嵌的图片 */ }
+        } else if (block.type === 'heading') {
+          children.push(new Paragraph({
+            heading: HeadingLevel.HEADING_2,
+            spacing: { before: convertInchesToTwip(0.2), after: convertInchesToTwip(0.1) },
+            children: [new TextRun({ text: String(block.text || '').slice(0, 300), bold: true })]
+          }));
+        } else if (block.type === 'text') {
+          const text = String(block.text || '').replace(/\r\n/g, '\n').trim();
+          if (!text) continue;
+          for (const line of text.split('\n')) {
+            const trimmed = line.trim();
+            if (!trimmed) continue;
+            children.push(new Paragraph({
+              spacing: { after: convertInchesToTwip(0.1), line: 300 },
+              children: [new TextRun({ text: trimmed.slice(0, 5000), size: 24 })]
+            }));
+          }
+        }
+      }
+      if (!children.length) throw new Error('正文内容为空，无法生成 Word 文档');
+      const doc = new Document({
+        creator: '公众号一键长截图',
+        title: String(title || '公众号文章').slice(0, 120),
+        styles: {
+          default: {
+            document: { run: { font: 'Microsoft YaHei', size: 24 } }
+          }
+        },
+        sections: [{
+          properties: {
+            page: { margin: { top: convertInchesToTwip(1), bottom: convertInchesToTwip(1), left: convertInchesToTwip(1), right: convertInchesToTwip(1) } }
+          },
+          children
+        }]
+      });
+      const blob = await Packer.toBlob(doc);
+      const key = crypto.randomUUID();
+      const url = URL.createObjectURL(blob);
+      blobs.set(key, url);
+      sendResponse({ ok: true, key, url });
+    })().catch(error => sendResponse({ ok: false, error: error.message }));
+    return true;
+  }
   return false;
 });
+
+function base64ToBytes(base64) {
+  const binary = atob(base64);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+  return bytes;
+}

@@ -267,6 +267,158 @@
     if (document.body) document.body.style.scrollBehavior = prior.bodyScroll;
   }
 
+  // 解析图片的真实地址（优先 currentSrc / data-src 懒加载属性），返回 { url, width, height }
+  function resolveImage(img) {
+    if (!img || img.tagName !== 'IMG') return null;
+    // 按优先级取真实地址：currentSrc（已加载的实际地址）> src > 各类懒加载属性
+    let url = img.currentSrc || img.src || '';
+    if (!url || !/^https?:\/\//.test(url)) {
+      for (const attr of ['data-src', 'data-original', 'data-actualsrc', 'data-lazy-src', 'data-url', 'data-echo', 'data-backup']) {
+        const v = img.getAttribute(attr);
+        if (v && /^https?:\/\//.test(v)) { url = v; break; }
+      }
+    }
+    // 兼容 // 开头的协议相对地址
+    if (url && url.startsWith('//')) url = 'https:' + url;
+    if (!url || !/^https?:\/\//.test(url)) return null;
+    // 过滤明显是占位符/图标等无关小图（svg 通常是装饰）
+    if (/data:image|blank\.gif/i.test(url)) return null;
+    // 尺寸：优先 naturalWidth/naturalHeight，其次 data-w + data-ratio，再次 width/height 属性，最后 boundingRect
+    let w = img.naturalWidth || 0;
+    let h = img.naturalHeight || 0;
+    if (w < 40 || h < 40) {
+      const dataW = parseInt(img.getAttribute('data-w'), 10) || parseInt(img.getAttribute('data-width'), 10) || 0;
+      const ratio = parseFloat(img.getAttribute('data-ratio'));
+      if (dataW && ratio && ratio > 0) { w = dataW; h = Math.round(dataW * ratio); }
+      else if (dataW) { w = dataW; h = Math.round(dataW * 0.75); }
+      else {
+        w = parseInt(img.getAttribute('width'), 10) || 0;
+        h = parseInt(img.getAttribute('height'), 10) || 0;
+      }
+    }
+    if (w < 40 || h < 40) {
+      const r = img.getBoundingClientRect();
+      w = Math.round(r.width) || 0;
+      h = Math.round(r.height) || 0;
+    }
+    if (w < 40 || h < 40) return null;
+    return { url, width: w, height: h };
+  }
+
+  // 判断节点是否是「叶子内容块」：自身是段落/标题，且不再包含同类的块级子元素
+  // 避免父容器（div/section）和子段落重复输出同一段文字
+  const LEAF_TEXT_TAGS = new Set(['P', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'LI', 'BLOCKQUOTE', 'PRE', 'FIGCAPTION', 'DT', 'DD']);
+  const BLOCK_TAGS = new Set(['P', 'DIV', 'SECTION', 'ARTICLE', 'LI', 'UL', 'OL', 'BLOCKQUOTE', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'FIGURE', 'PRE', 'TABLE', 'TR']);
+
+  function isLeafTextBlock(node) {
+    if (!LEAF_TEXT_TAGS.has(node.tagName)) return false;
+    // 若内部还包含 p/h/li 等块级内容，说明它是容器而非叶子，跳过交给子节点处理
+    for (const child of node.children) {
+      if (LEAF_TEXT_TAGS.has(child.tagName) || child.tagName === 'DIV' || child.tagName === 'SECTION') return false;
+    }
+    return true;
+  }
+
+  // 收集正文里的块，按文档顺序：文字段落 / 标题 / 图片
+  function collectBlocks(root, blocks, state) {
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT, {
+      acceptNode: (node) => {
+        const tag = node.tagName;
+        if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'NOSCRIPT' || tag === 'TEMPLATE') return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    let node;
+    while ((node = walker.nextNode())) {
+      const tag = node.tagName;
+      // 图片：只收集真实 URL 与尺寸，图片内容由 background 用 fetch 下载（绕过防盗链）
+      if (tag === 'IMG') {
+        if (state.imageCount < state.maxImages) {
+          const info = resolveImage(node);
+          if (info) {
+            blocks.push({ type: 'image', url: info.url, width: info.width, height: info.height });
+            state.imageCount++;
+          }
+        }
+        continue;
+      }
+      // 标题
+      if (/^H[1-6]$/.test(tag) && isLeafTextBlock(node)) {
+        const t = cleanText(node);
+        if (t) blocks.push({ type: 'heading', text: t });
+        continue;
+      }
+      // 叶子段落文字
+      if (isLeafTextBlock(node)) {
+        const clone = node.cloneNode(true);
+        clone.querySelectorAll('img, script, style, noscript, svg, video, iframe').forEach(el => el.remove());
+        const t = cleanText(clone);
+        if (t) blocks.push({ type: 'text', text: t });
+        continue;
+      }
+    }
+  }
+
+  function cleanText(el) {
+    const t = (el.textContent || '').replace(/\u00a0/g, ' ').replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim();
+    if (!t) return '';
+    if (t.length < 2 || t.length > 5000) return '';
+    // 过滤掉明显是广告/推荐/导航的短噪声（包含这些关键词的段落）
+    if (/^(阅读|赞|在看|分享|关注|举报|投诉|商务合作|转载|声明|广告|推荐阅读|更多精彩|往期|点击上方|长按识别)/.test(t) && t.length < 80) return '';
+    return t;
+  }
+
+  // 提取公众号正文为可导出 Word 的结构化数据
+  async function extractDoc() {
+    const title = getTitle();
+    const main = findMainContent();
+    const blocks = [];
+    const state = { imageCount: 0, maxImages: 40 };
+    const diag = { imgTotal: document.images.length, imgResolved: 0, mainFound: !!main };
+
+    // 先触发懒加载（尽力而为，失败不阻断；图片 URL 来自 data-src，不依赖加载完成）
+    try { eagerLoadImages(); } catch (_) {}
+
+    // 普通图文长文：优先在正文范围内收集（这是最常见的情况）
+    if (main) collectBlocks(main, blocks, state);
+
+    // 兜底：正文范围内一张图都没收集到时，全页面扫描
+    if (state.imageCount === 0) {
+      const seen = new Set();
+      for (const img of document.images) {
+        if (state.imageCount >= state.maxImages) break;
+        const info = resolveImage(img);
+        if (!info || seen.has(info.url)) continue;
+        seen.add(info.url);
+        blocks.push({ type: 'image', url: info.url, width: info.width, height: info.height });
+        state.imageCount++;
+      }
+    }
+    diag.imgResolved = state.imageCount;
+    return { title, blocks, diag };
+  }
+
+  // 触发页面所有图片懒加载并等待加载完成
+  async function eagerLoadAll() {
+    eagerLoadImages();
+    // 快速滚动到底部再回顶部，触发懒加载图片进入视口
+    const savedY = scrollY;
+    try {
+      const jump = Math.max(600, Math.round(innerHeight * 0.9));
+      const max = Math.min(docHeight(), 170000);
+      for (let pos = 0; pos < max; pos += jump) {
+        window.scrollTo(0, Math.min(pos, Math.max(0, max - innerHeight)));
+        await pause(80);
+        eagerLoadImages();
+      }
+    } catch (_) { /* 滚动失败不阻断 */ }
+    window.scrollTo(0, savedY);
+    await pause(250);
+    // 等待未完成的图片解码
+    const pending = [...document.images].filter(img => !img.complete);
+    await Promise.race([Promise.allSettled(pending.map(img => img.decode().catch(() => {}))), pause(2000)]);
+  }
+
   chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
     if (msg.type !== 'WX_SCREENSHOT_CONTENT') return false;
     const action = msg.action;
@@ -275,6 +427,10 @@
         : action === 'CAROUSEL_SELECT' ? gallerySelect(msg.index)
         : action === 'SCROLL_TILE' ? scrollTile(msg.offsetY, msg.offsetX) : restore();
       Promise.resolve(task).then(data => sendResponse({ ok: true, data })).catch(e => sendResponse({ ok: false, error: e.message }));
+      return true;
+    }
+    if (action === 'EXTRACT_DOC') {
+      Promise.resolve(extractDoc()).then(data => sendResponse({ ok: true, data })).catch(e => sendResponse({ ok: false, error: e.message }));
       return true;
     }
     return false;

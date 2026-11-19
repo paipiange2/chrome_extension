@@ -228,7 +228,93 @@ async function runCapture(tabId, mode) {
   }
 }
 
+async function runExportDocx(tabId, mode) {
+  await status(tabId, 'running', '正在提取正文内容…');
+  let initialized = false;
+  try {
+    await chrome.scripting.executeScript({ target: { tabId }, files: ['content.js'] });
+    initialized = true;
+    const extraction = await chrome.tabs.sendMessage(tabId, { type: 'WX_SCREENSHOT_CONTENT', action: 'EXTRACT_DOC' });
+    if (!extraction?.ok) throw new Error(extraction?.error || '提取正文失败');
+    const { title, blocks, diag } = extraction.data;
+    if (!Array.isArray(blocks) || !blocks.length) throw new Error('没有找到可导出的正文内容');
+
+    // 下载图片（background service worker 的 fetch 不受页面 CORS 限制，可带 Referer 通过微信防盗链）
+    const imageBlocks = blocks.filter(b => b && b.type === 'image' && b.url);
+    if (imageBlocks.length) {
+      await status(tabId, 'running', `正在下载 ${imageBlocks.length} 张图片…`);
+      let done = 0;
+      await Promise.all(imageBlocks.map(async (b) => {
+        try {
+          const resp = await fetch(b.url, { credentials: 'include' });
+          if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+          const buf = await resp.arrayBuffer();
+          if (!buf || buf.byteLength < 100) throw new Error('图片数据为空');
+          const bytes = new Uint8Array(buf);
+          let binary = '';
+          const CHUNK = 0x8000;
+          for (let i = 0; i < bytes.length; i += CHUNK) {
+            binary += String.fromCharCode.apply(null, bytes.subarray(i, i + CHUNK));
+          }
+          b.data = btoa(binary);
+          delete b.url;
+        } catch (e) {
+          // 单张图片下载失败不阻断整体导出，仅丢弃该图片
+          b.failed = true;
+        }
+        done++;
+        if (done % 5 === 0 || done === imageBlocks.length) {
+          await status(tabId, 'running', `正在下载图片 ${done}/${imageBlocks.length}…`);
+        }
+      }));
+    }
+    const cleanBlocks = blocks.filter(b => b && !(b.type === 'image' && (b.failed || !b.data)));
+    const imgOk = cleanBlocks.filter(b => b.type === 'image').length;
+    let diagInfo = '';
+    if (diag) {
+      diagInfo = `（页面共 ${diag.imgTotal} 张图）`;
+      if (diag.imgTotal > 0 && imgOk === 0) {
+        diagInfo = `（页面有 ${diag.imgTotal} 张图但都未导出，可能是图片地址或防盗链问题）`;
+      }
+    }
+
+    await status(tabId, 'running', `正文 ${cleanBlocks.length} 块、图片 ${imgOk} 张${diagInfo}，正在生成 Word 文档…`);
+    await offscreenReady();
+    const result = await chrome.runtime.sendMessage({
+      target: 'wx-capture-offscreen', action: 'GENERATE_DOCX', title, blocks: cleanBlocks
+    });
+    if (!result?.ok || !result.url || !result.key) throw new Error(result?.error || '生成 Word 文档失败');
+    const date = new Date();
+    const stamp = `${date.getFullYear()}${String(date.getMonth()+1).padStart(2,'0')}${String(date.getDate()).padStart(2,'0')}_${String(date.getHours()).padStart(2,'0')}${String(date.getMinutes()).padStart(2,'0')}`;
+    const name = safeFileName(title);
+    const filename = `公众号长截图/${stamp}_${name}.docx`;
+    try {
+      const id = await chrome.downloads.download({ url: result.url, filename, conflictAction: 'uniquify', saveAs: false });
+      if (!Number.isInteger(id)) throw new Error('下载任务未创建');
+      const item = await waitDownload(id);
+      if (item?.state !== 'complete') throw new Error(`下载未完成：${item?.error || '未知原因'}`);
+    } finally {
+      await chrome.runtime.sendMessage({ target: 'wx-capture-offscreen', action: 'REVOKE_URL', key: result.key }).catch(() => {});
+    }
+    await status(tabId, 'done', `完成！Word 文档已保存，含图片 ${imgOk} 张${diagInfo}。`);
+  } catch (error) {
+    await status(tabId, 'error', `导出失败：${error.message || error}`);
+  } finally {
+    if (initialized) await chrome.tabs.sendMessage(tabId, { type: 'WX_SCREENSHOT_CONTENT', action: 'RESTORE' }).catch(() => {});
+    activeCapture = null;
+  }
+}
+
 chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
+  if (message.type === 'EXPORT_DOCX') {
+    const { tabId, mode } = message;
+    if (!Number.isInteger(tabId)) { sendResponse({ ok: false, error: '无效的标签页参数' }); return false; }
+    if (activeCapture) { sendResponse({ ok: false, error: '还有任务正在运行，请完成后再试' }); return false; }
+    activeCapture = { tabId, mode };
+    sendResponse({ ok: true });
+    runExportDocx(tabId, mode);
+    return false;
+  }
   if (message.type !== 'START_CAPTURE') return false;
   const { tabId, mode } = message;
   if (!Number.isInteger(tabId) || !['auto', 'carousel', 'smart', 'full'].includes(mode)) {

@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <title>拍片哥公众号一键长截图 - 功能展示</title>
+  <style>
+    :root { font-family: system-ui, -apple-system, "Microsoft Yahei", sans-serif; color: #202337; background: #f7f8fd; }
+    * { box-sizing: border-box; }
+    body { margin: 0; display: flex; align-items: center; justify-content: center; min-height: 100vh; background: linear-gradient(135deg, #f0eafd 0%, #eef0fb 100%); padding: 40px; }
+    .wrap { display: flex; gap: 32px; align-items: flex-start; flex-wrap: wrap; justify-content: center; }
+
+    /* 左侧：popup 界面 */
+    .popup-card { width: 345px; background: #fff; border-radius: 16px; box-shadow: 0 12px 40px rgba(105,66,220,0.18); padding: 18px; }
+    .popup-card header { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
+    .logo { display: grid; place-items: center; background: #6942dc; color: #fff; width: 39px; height: 39px; border-radius: 12px; font-size: 23px; }
+    .popup-card h1 { font-size: 15px; margin: 0 0 3px; }
+    .subtitle { font-size: 11px; color: #8888a0; }
+    .version { font-size: 11px; margin-left: auto; color: #9b9cb4; }
+    .page { background: #fff; border: 1px solid #e5e6f0; border-radius: 9px; padding: 11px; color: #66677a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 12px; margin-bottom: 14px; }
+    .popup-card label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 7px; }
+    .popup-card select { width: 100%; background: #fff; border: 1px solid #e1e2eb; border-radius: 9px; padding: 11px; color: #34344e; font-size: 13px; }
+    .btn { border: 0; width: 100%; border-radius: 10px; background: #6942dc; color: #fff; font-size: 14px; font-weight: 700; padding: 13px 12px; margin-top: 15px; text-align: center; }
+    .btn.secondary { background: #fff; color: #6942dc; border: 1px solid #6942dc; margin-top: 9px; }
+    .status { font-size: 12px; line-height: 1.7; color: #28654e; background: #e9f7ee; padding: 10px 12px; margin-top: 12px; border-radius: 8px; }
+    .hints { font-size: 11px; line-height: 1.9; color: #77798c; margin-top: 15px; }
+
+    /* 右侧：功能说明 */
+    .features { display: flex; flex-direction: column; gap: 16px; max-width: 420px; }
+    .features h2 { margin: 0 0 4px; font-size: 22px; }
+    .features .lead { margin: 0 0 10px; color: #6b6d85; font-size: 14px; line-height: 1.6; }
+    .feature { background: #fff; border-radius: 14px; padding: 18px; box-shadow: 0 4px 18px rgba(30,30,60,0.06); display: flex; gap: 14px; align-items: flex-start; }
+    .feature .ic { font-size: 26px; line-height: 1; }
+    .feature h3 { margin: 0 0 6px; font-size: 15px; }
+    .feature p { margin: 0; color: #6b6d85; font-size: 13px; line-height: 1.6; }
+    .tag { display: inline-block; background: #f0eafd; color: #6942dc; border-radius: 20px; padding: 3px 10px; font-size: 11px; font-weight: 600; margin-bottom: 8px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- 左侧 popup 界面 -->
+    <div class="popup-card">
+      <header>
+        <div class="logo">▣</div>
+        <div><h1>拍片哥公众号一键长截图</h1><div class="subtitle">普通图文 / 图片消息 / 长文章 · 转 Word</div></div>
+        <span class="version">v1.3</span>
+      </header>
+      <div class="page">https://mp.weixin.qq.com/s/xxxxxx</div>
+      <label for="mode">截图范围</label>
+      <select id="mode">
+        <option>自动识别（推荐）</option>
+        <option>横向贴图（逐张保存）</option>
+        <option>文章正文长截图</option>
+        <option>整个网页</option>
+      </select>
+      <div class="btn">📸 一键截图并保存</div>
+      <div class="btn secondary">📄 转 Word 文档</div>
+      <div class="status">完成！Word 文档已保存到「下载/公众号长截图」。</div>
+      <div class="hints">✓ 横向贴图逐张截图并保存文案<br/>✓ 长文章逐屏滚动截图拼接、防止重复第一页<br/>✓ 一键导出 Word 文档（含正文图片）<br/>✓ 只保存在本机，不上传任何内容</div>
+    </div>
+
+    <!-- 右侧功能说明 -->
+    <div class="features">
+      <div>
+        <span class="tag">Chrome / Edge 扩展 · 纯本地</span>
+        <h2>公众号内容，一键搞定</h2>
+        <p class="lead">长截图 + 转 Word，两种方式把公众号文章保存到本地，无后端、无账号、无费用。</p>
+      </div>
+      <div class="feature">
+        <div class="ic">📸</div>
+        <div><h3>一键长截图</h3><p>长文章逐屏滚动截图拼接，横向轮播贴图逐张保存，附带导出文案 TXT，防止重复第一页。</p></div>
+      </div>
+      <div class="feature">
+        <div class="ic">📄</div>
+        <div><h3>一键转 Word</h3><p>自动提取标题、小节标题、正文段落，正文图片内嵌进标准 .docx，按原始比例显示，打开即现。</p></div>
+      </div>
+      <div class="feature">
+        <div class="ic">🔒</div>
+        <div><h3>本地运行，隐私安全</h3><p>截图与文档仅保存在「下载/公众号长截图」，不上传文章、图片或浏览历史，源码可审计。</p></div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
