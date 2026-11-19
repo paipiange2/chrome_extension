@@ -228,7 +228,13 @@ async function runCapture(tabId, mode) {
   }
 }
 
-async function runExportDocx(tabId, mode) {
+async function runExport(tabId, mode, fileType) {
+  const isDocx = fileType === 'docx';
+  const isHtml = fileType === 'html';
+  const kindLabel = isDocx ? 'Word 文档' : isHtml ? 'HTML 文件' : '文件';
+  const ext = isDocx ? '.docx' : isHtml ? '.html' : '.txt';
+  const genAction = isDocx ? 'GENERATE_DOCX' : 'GENERATE_HTML';
+
   await status(tabId, 'running', '正在提取正文内容…');
   let initialized = false;
   try {
@@ -278,16 +284,16 @@ async function runExportDocx(tabId, mode) {
       }
     }
 
-    await status(tabId, 'running', `正文 ${cleanBlocks.length} 块、图片 ${imgOk} 张${diagInfo}，正在生成 Word 文档…`);
+    await status(tabId, 'running', `正文 ${cleanBlocks.length} 块、图片 ${imgOk} 张${diagInfo}，正在生成 ${kindLabel}…`);
     await offscreenReady();
     const result = await chrome.runtime.sendMessage({
-      target: 'wx-capture-offscreen', action: 'GENERATE_DOCX', title, blocks: cleanBlocks
+      target: 'wx-capture-offscreen', action: genAction, title, blocks: cleanBlocks
     });
-    if (!result?.ok || !result.url || !result.key) throw new Error(result?.error || '生成 Word 文档失败');
+    if (!result?.ok || !result.url || !result.key) throw new Error(result?.error || `生成 ${kindLabel} 失败`);
     const date = new Date();
     const stamp = `${date.getFullYear()}${String(date.getMonth()+1).padStart(2,'0')}${String(date.getDate()).padStart(2,'0')}_${String(date.getHours()).padStart(2,'0')}${String(date.getMinutes()).padStart(2,'0')}`;
     const name = safeFileName(title);
-    const filename = `公众号长截图/${stamp}_${name}.docx`;
+    const filename = `公众号长截图/${stamp}_${name}${ext}`;
     try {
       const id = await chrome.downloads.download({ url: result.url, filename, conflictAction: 'uniquify', saveAs: false });
       if (!Number.isInteger(id)) throw new Error('下载任务未创建');
@@ -296,7 +302,7 @@ async function runExportDocx(tabId, mode) {
     } finally {
       await chrome.runtime.sendMessage({ target: 'wx-capture-offscreen', action: 'REVOKE_URL', key: result.key }).catch(() => {});
     }
-    await status(tabId, 'done', `完成！Word 文档已保存，含图片 ${imgOk} 张${diagInfo}。`);
+    await status(tabId, 'done', `完成！${kindLabel}已保存，含图片 ${imgOk} 张${diagInfo}。`);
   } catch (error) {
     await status(tabId, 'error', `导出失败：${error.message || error}`);
   } finally {
@@ -306,13 +312,13 @@ async function runExportDocx(tabId, mode) {
 }
 
 chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
-  if (message.type === 'EXPORT_DOCX') {
+  if (message.type === 'EXPORT_DOCX' || message.type === 'EXPORT_HTML') {
     const { tabId, mode } = message;
     if (!Number.isInteger(tabId)) { sendResponse({ ok: false, error: '无效的标签页参数' }); return false; }
     if (activeCapture) { sendResponse({ ok: false, error: '还有任务正在运行，请完成后再试' }); return false; }
     activeCapture = { tabId, mode };
     sendResponse({ ok: true });
-    runExportDocx(tabId, mode);
+    runExport(tabId, mode, message.type === 'EXPORT_HTML' ? 'html' : 'docx');
     return false;
   }
   if (message.type !== 'START_CAPTURE') return false;

@@ -182,6 +182,74 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
     })().catch(error => sendResponse({ ok: false, error: error.message }));
     return true;
   }
+  if (message.action === 'GENERATE_HTML') {
+    (async () => {
+      const { title, blocks } = message;
+      if (!Array.isArray(blocks) || blocks.length === 0) throw new Error('没有可导出的正文内容');
+      const esc = (s) => String(s == null ? '' : s)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+
+      const parts = [];
+      if (title) parts.push(`<h1>${esc(String(title).slice(0, 200))}</h1>`);
+      let imgCount = 0;
+      for (const block of blocks) {
+        if (!block) continue;
+        if (block.type === 'image') {
+          if (!block.data) continue;
+          const mime = /^iVBOR/.test(block.data) ? 'image/png'
+            : /^\/9j\//.test(block.data) ? 'image/jpeg'
+            : /^R0lGOD/.test(block.data) ? 'image/gif'
+            : 'image/png';
+          parts.push(`<figure><img src="data:${mime};base64,${block.data}" alt="" loading="lazy"></figure>`);
+          imgCount++;
+        } else if (block.type === 'heading') {
+          parts.push(`<h2>${esc(String(block.text || '').slice(0, 300))}</h2>`);
+        } else if (block.type === 'text') {
+          const text = String(block.text || '').replace(/\r\n/g, '\n').trim();
+          if (!text) continue;
+          for (const line of text.split('\n')) {
+            const t = line.trim();
+            if (!t) continue;
+            parts.push(`<p>${esc(t.slice(0, 5000))}</p>`);
+          }
+        }
+      }
+      if (!parts.length) throw new Error('正文内容为空，无法生成 HTML');
+
+      const html = `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${esc(String(title || '公众号文章').slice(0, 120))}</title>
+<style>
+:root{color:#222;background:#fff}
+*{box-sizing:border-box}
+body{margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.85;color:#333;background:#fff}
+.wrap{max-width:720px;margin:0 auto;padding:32px 20px 64px}
+h1{font-size:26px;line-height:1.4;margin:0 0 24px;font-weight:700;text-align:center}
+h2{font-size:20px;line-height:1.5;margin:32px 0 16px;font-weight:700}
+p{margin:0 0 18px;font-size:16px;text-align:justify}
+figure{margin:20px auto;text-align:center}
+figure img{max-width:100%;height:auto;border-radius:6px;display:inline-block}
+</style>
+</head>
+<body>
+<div class="wrap">
+${parts.join('\n')}
+</div>
+</body>
+</html>`;
+
+      const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+      const key = crypto.randomUUID();
+      const url = URL.createObjectURL(blob);
+      blobs.set(key, url);
+      sendResponse({ ok: true, key, url, imgCount });
+    })().catch(error => sendResponse({ ok: false, error: error.message }));
+    return true;
+  }
   return false;
 });
 

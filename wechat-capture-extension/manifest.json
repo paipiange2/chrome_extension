@@ -2,8 +2,8 @@
   "manifest_version": 3,
   "name": "拍片哥公众号一键长截图",
   "short_name": "拍片哥公众号截图",
-  "description": "拍片哥公众号一键长截图：支持公众号长文章滚动逐屏截图拼接、横向轮播贴图逐张截图，并可一键将公众号正文转为 Word 文档（含内嵌图片）。全部本地运行，无后端、无账号。",
-  "version": "1.3.0",
+  "description": "拍片哥公众号一键长截图：支持公众号长文章滚动逐屏截图拼接、横向轮播贴图逐张截图，并可一键将公众号正文转为 Word 文档或 HTML 文件（含内嵌图片）。全部本地运行，无后端、无账号。",
+  "version": "1.4.0",
   "minimum_chrome_version": "116",
   "permissions": [
     "activeTab",
