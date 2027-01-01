@@ -18,6 +18,9 @@ yarn-error.log*
 *.sln
 *.sw?
 
+# Test / Build Output
+test-output/
+
 # Environment & Sensitive Files
 .env
 .env.*

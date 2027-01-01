@@ -1,0 +1,12 @@
+{
+  "manifest_version": 3,
+  "name": "拍片哥 AI 收藏夹管家",
+  "description": "本地智能分类、重复书签检测、搜索、整理预览、HTML备份和撤销；不上传收藏夹。",
+  "version": "1.0.0",
+  "minimum_chrome_version": "109",
+  "permissions": ["bookmarks", "storage"],
+  "optional_host_permissions": ["http://*/*", "https://*/*"],
+  "background": {"service_worker": "background.js"},
+  "action": {"default_title": "打开收藏夹管家", "default_icon": {"16": "icons/icon16.png", "32": "icons/icon32.png", "48": "icons/icon48.png", "128": "icons/icon128.png"}},
+  "icons": {"16": "icons/icon16.png", "32": "icons/icon32.png", "48": "icons/icon48.png", "128": "icons/icon128.png"}
+}
