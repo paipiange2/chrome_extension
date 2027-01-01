@@ -2,6 +2,8 @@
 
 实用、高效、开源的 Chrome / Chromium 浏览器扩展插件库。
 
+🔗 **开源地址**：[https://github.com/paipiange2/chrome_extension](https://github.com/paipiange2/chrome_extension)
+
 ---
 
 ## 📦 插件列表
