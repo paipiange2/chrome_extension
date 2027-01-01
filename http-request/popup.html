@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>HTTP 调试助手</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <main class="app">
+      <header class="app-header">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M13 2 4.8 13h6.6L11 22l8.2-11h-6.6L13 2Z" />
+          </svg>
+        </div>
+        <div>
+          <h1>HTTP 调试助手</h1>
+          <p>快速发送请求并查看响应</p>
+        </div>
+      </header>
+
+      <form id="request-form" class="request-panel" novalidate>
+        <div class="request-line">
+          <label class="sr-only" for="method">请求方法</label>
+          <select id="method" class="method-select" aria-label="请求方法">
+            <option value="GET">GET</option>
+            <option value="POST">POST</option>
+          </select>
+
+          <label class="sr-only" for="url">请求地址</label>
+          <input
+            id="url"
+            class="url-input"
+            type="url"
+            placeholder="https://api.example.com/data"
+            autocomplete="off"
+            spellcheck="false"
+            required
+          />
+
+          <button id="send-button" class="send-button" type="submit">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="m4 4 17 8-17 8 3-8-3-8Z" />
+              <path d="M7 12h14" />
+            </svg>
+            <span>发送</span>
+          </button>
+        </div>
+
+        <p id="url-error" class="field-error" role="alert"></p>
+
+        <div class="field-group">
+          <label for="content-type">Content-Type</label>
+          <select id="content-type">
+            <option value="">不设置</option>
+            <option value="application/json" selected>application/json</option>
+            <option value="application/x-www-form-urlencoded">application/x-www-form-urlencoded</option>
+            <option value="text/plain">text/plain</option>
+            <option value="application/xml">application/xml</option>
+          </select>
+        </div>
+
+        <section id="body-section" class="body-section" hidden>
+          <div class="section-label-row">
+            <label for="request-body">请求体</label>
+            <button id="format-request" class="text-button" type="button">格式化 JSON</button>
+          </div>
+          <textarea
+            id="request-body"
+            rows="7"
+            placeholder='{"name": "Codex"}'
+            spellcheck="false"
+          ></textarea>
+          <p id="body-error" class="field-error" role="alert"></p>
+        </section>
+      </form>
+
+      <section class="response-panel" aria-labelledby="response-title">
+        <div class="response-header">
+          <div class="response-heading">
+            <h2 id="response-title">响应</h2>
+            <div id="response-meta" class="response-meta" aria-live="polite"></div>
+          </div>
+          <div class="response-actions">
+            <button id="copy-response" class="icon-button" type="button" disabled>
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <rect x="8" y="8" width="11" height="11" rx="2" />
+                <path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" />
+              </svg>
+              <span>复制</span>
+            </button>
+            <button id="clear-response" class="icon-button" type="button" disabled>
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M4 7h16M9 7V4h6v3m-8 0 1 13h8l1-13M10 11v5m4-5v5" />
+              </svg>
+              <span>清空</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="response-empty" class="response-empty">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M8 9 5 12l3 3m8-6 3 3-3 3m-3-8-2 10" />
+          </svg>
+          <p>发送请求后，响应内容会显示在这里</p>
+          <span>JSON 内容会自动格式化</span>
+        </div>
+
+        <pre id="response-output" tabindex="0" hidden></pre>
+      </section>
+    </main>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <script src="popup.js"></script>
+  </body>
+</html>

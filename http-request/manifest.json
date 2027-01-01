@@ -1,0 +1,14 @@
+{
+  "manifest_version": 3,
+  "name": "HTTP 调试助手",
+  "description": "在 Chrome 中快速调试 GET、POST 请求，并格式化 JSON 响应。",
+  "version": "1.0.0",
+  "host_permissions": [
+    "http://*/*",
+    "https://*/*"
+  ],
+  "action": {
+    "default_title": "HTTP 调试助手",
+    "default_popup": "popup.html"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "manifest_version": 3,
+  "name": "网页自动下拉助手",
+  "version": "1.0.0",
+  "description": "自动向下滚动网页，支持自定义下拉页数和间隔速度。",
+  "permissions": ["activeTab", "scripting"],
+  "host_permissions": ["<all_urls>"],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "网页自动下拉"
+  },
+  "content_scripts": [
+    {
+      "matches": ["http://*/*", "https://*/*"],
+      "js": ["content.js"]
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "Markdown转微信公众号排版助手",
+  "version": "1.0.0",
+  "description": "将 Markdown 文档一键转换为完美兼容微信公众号的内联排版样式，保持格式与视觉一致。",
+  "permissions": ["storage"],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "MD转微信公众号排版"
+  }
+}

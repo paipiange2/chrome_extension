@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Cookie Inspector</title>
+  <link rel="stylesheet" href="popup.css">
+  <script src="popup.js" defer></script>
+</head>
+<body>
+  <header class="header">
+    <div class="brand"><div class="logo" aria-hidden="true">◈</div><div><strong>Cookie Inspector</strong><small>当前网页 Cookie</small></div></div>
+    <span class="local">本地读取</span>
+  </header>
+  <main>
+    <section class="site">
+      <div class="site-top"><span class="eyebrow">当前网站</span><span id="permission" class="state">未授权</span></div>
+      <div id="hostname" class="hostname">正在识别网页…</div>
+      <div class="actions">
+        <button id="read" class="primary" disabled>授权并读取</button>
+        <button id="refresh" disabled>刷新</button>
+        <button id="revoke" disabled>撤销授权</button>
+      </div>
+    </section>
+    <div id="message" role="status" class="message" hidden></div>
+    <section class="toolbar" aria-label="Cookie 列表">
+      <div class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="搜索 Cookie 名称、域名或路径" disabled autocomplete="off"></div>
+      <div class="summary"><span id="count">未读取</span><span>值默认隐藏</span></div>
+    </section>
+    <section id="list" aria-label="Cookie 结果">
+      <div class="empty"><div class="empty-icon">◎</div><strong>尚未读取 Cookie</strong><p>点击授权并读取，仅查看此网页可匹配的 Cookie。</p></div>
+    </section>
+  </main>
+  <footer>不上传、不后台抓取、不保存 Cookie 值。</footer>
+</body>
+</html>

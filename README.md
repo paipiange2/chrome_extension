@@ -13,6 +13,13 @@
 | **[`pan-link-sniffer`](./pan-link-sniffer)** | **网盘链接助手** | 智能嗅探网页中网盘链接与提取码，支持一键直达与提取码自动复制 | ✅ 已就绪 |
 | **[`wechat-capture-extension`](./wechat-capture-extension)** | **公众号一键长截图** | 微信公众号长文章滚动逐屏截图拼接，横向轮播贴图逐张截图，支持导出文案 TXT，纯本地运行 | ✅ 已就绪 |
 | **[`paipiange-bookmarks`](./paipiange-bookmarks)** | **拍片哥 AI 收藏夹管家** | 本地规则智能分类、重复书签检测、搜索与整理预览，确认后移动并自动备份，支持一键撤销，不上传收藏夹 | ✅ 已就绪 |
+| **[`auto-scroll`](./auto-scroll)** | **网页自动下拉助手** | 任意网页自动向下滚动翻页，支持自定义下拉页数与间隔速度 | ✅ 已就绪 |
+| **[`md2html`](./md2html)** | **Markdown 转公众号排版助手** | Markdown 一键转为公众号内联样式排版，富文本剪贴板粘贴即用 | ✅ 已就绪 |
+| **[`google_chajian_guanjia`](./google_chajian_guanjia)** | **扩展管家** | 集中查看、排序与管理 Chrome 扩展，启用中置顶，支持按名称与时间排序 | ✅ 已就绪 |
+| **[`chrome-cookie-inspector`](./chrome-cookie-inspector)** | **Cookie Inspector** | 按站点授权查看当前网页 Cookie，默认遮挡取值、无网络请求、无持久化 | ✅ 已就绪 |
+| **[`http-request`](./http-request)** | **HTTP 调试助手** | 浏览器内快速发送 GET / POST 请求并格式化 JSON 响应 | ✅ 已就绪 |
+| **[`x-full-copy`](./x-full-copy)** | **X 全文复制助手** | 一键复制 X / Twitter 帖子与长文章正文、配图，支持富文本 / Markdown / 离线 HTML | ✅ 已就绪 |
+| **[`x-article-importer`](./x-article-importer)** | **X 图文导入助手** | 将 HTML / Markdown / ZIP 图文导入 X Articles 草稿并自动上传配图，发布由你确认 | 🧪 v0.1.0 |
 
 ---
 
@@ -20,7 +27,7 @@
 
 把下面这句话直接发给你的 AI Agent（如 WorkBuddy、Claude Code、Cursor 等），它会自动克隆仓库并完成安装：
 
-> 请帮我安装 Chrome 插件：把 https://github.com/paipiange2/chrome_extension.git 克隆到本地，用浏览器打开 `chrome://extensions/` 并开启右上角「开发者模式」，点击「加载已解压的扩展程序」，依次选择 `pan-link-sniffer`、`wechat-capture-extension`、`paipiange-bookmarks` 三个文件夹，最后确认三个扩展都已加载并启用，并简要告诉我每个插件的用法。
+> 请帮我安装 Chrome 插件：把 https://github.com/paipiange2/chrome_extension.git 克隆到本地，用浏览器打开 `chrome://extensions/` 并开启右上角「开发者模式」，点击「加载已解压的扩展程序」，依次选择 `pan-link-sniffer`、`wechat-capture-extension`、`paipiange-bookmarks`、`auto-scroll`、`md2html`、`google_chajian_guanjia`、`chrome-cookie-inspector`、`http-request`、`x-full-copy`、`x-article-importer` 文件夹，最后确认这些扩展都已加载并启用，并简要告诉我每个插件的用法。
 
 ---
 
@@ -89,6 +96,18 @@
 4. 点击工具栏上的插件图标，即可在新标签页打开收藏夹管家工作台。
 
 > 本地开发版，未上架 Chrome 应用商店；详细用法、权限说明与验收范围见 [`paipiange-bookmarks/README.md`](./paipiange-bookmarks/README.md) 与 [`paipiange-bookmarks/TEST-REPORT.md`](./paipiange-bookmarks/TEST-REPORT.md)。
+
+---
+
+## 🧩 更多插件
+
+- **[`auto-scroll`](./auto-scroll)** — **网页自动下拉助手**：任意网页自动向下滚动翻页，支持自定义下拉总页数与间隔时间，适合长列表、无限滚动和长文章。
+- **[`md2html`](./md2html)** — **Markdown 转公众号排版助手**：把 Markdown 一键转成公众号可识别的全量内联样式，通过富文本剪贴板粘贴即用。
+- **[`google_chajian_guanjia`](./google_chajian_guanjia)** — **扩展管家**：集中查看、排序和管理已安装扩展，启用中的始终置顶，并记录首次发现时间与版本更新时间。
+- **[`chrome-cookie-inspector`](./chrome-cookie-inspector)** — **Cookie Inspector**：按站点授权查看当前网页 Cookie（含 HttpOnly），默认遮挡取值、可单项显示复制，无后台、无网络请求、无持久化。
+- **[`http-request`](./http-request)** — **HTTP 调试助手**：在浏览器内快速发送 GET / POST 请求，支持常见 Content-Type，并格式化 JSON 响应。
+- **[`x-full-copy`](./x-full-copy)** — **X 全文复制助手**：一键复制 X / Twitter 帖子和长文章正文、配图与来源，支持富文本、Markdown、纯文本和离线 HTML 导出，不发送 Cookie、无需 API Key。
+- **[`x-article-importer`](./x-article-importer)** — **X 图文导入助手**（v0.1.0）：把 HTML / Markdown / ZIP 图文包导入 X Articles 草稿并自动上传配图，发布由你确认。
 
 ---
 

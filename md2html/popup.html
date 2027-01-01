@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Markdown 转微信公众号排版助手</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="app-container">
+    <header class="toolbar">
+      <div class="brand">
+        <span class="logo-icon">📝</span>
+        <span class="brand-title">MD转公众号</span>
+      </div>
+
+      <div class="actions">
+        <label class="control-item" title="选择主题颜色">
+          <span>主题：</span>
+          <select id="themeSelect">
+            <option value="green" selected>经典绿</option>
+            <option value="blue">科技蓝</option>
+            <option value="purple">雅致紫</option>
+            <option value="orange">活力橙</option>
+            <option value="dark">极简黑</option>
+          </select>
+        </label>
+
+        <label class="control-item" title="正文字号">
+          <span>字号：</span>
+          <select id="fontSizeSelect">
+            <option value="14px">14px</option>
+            <option value="15px" selected>15px</option>
+            <option value="16px">16px</option>
+          </select>
+        </label>
+
+        <button id="btnSample" class="btn btn-secondary" title="填入演示排版">示例</button>
+        <button id="btnClear" class="btn btn-secondary" title="清空内容">清空</button>
+        <button id="btnCopy" class="btn btn-primary" title="转换为公众号兼容格式并复制到剪贴板">
+          <span class="btn-text">复制到公众号</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="editor-workspace">
+      <section class="pane input-pane">
+        <div class="pane-header">
+          <span>Markdown 编辑</span>
+          <span id="charCount" class="counter">0 字</span>
+        </div>
+        <textarea id="markdownInput" placeholder="在此输入或粘贴 Markdown 文本..." spellcheck="false"></textarea>
+      </section>
+
+      <section class="pane preview-pane">
+        <div class="pane-header">
+          <span>微信排版预览</span>
+          <span class="preview-tip">粘贴到公众号完全一致</span>
+        </div>
+        <div class="preview-scroll-wrapper">
+          <div id="previewArea" class="wechat-preview"></div>
+        </div>
+      </section>
+    </main>
+
+    <div id="toast" class="toast">复制成功！请在微信公众号编辑器直接 Ctrl+V 粘贴</div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

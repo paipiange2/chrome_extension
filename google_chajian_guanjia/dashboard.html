@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>扩展管家</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></div>
+        <div>
+          <h1>扩展管家</h1>
+          <p id="summary">正在读取扩展...</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="icon-button" id="refreshButton" type="button" title="刷新" aria-label="刷新">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8.1 8.1 0 0 0-15.5-2M4 4v5h5M4 13a8.1 8.1 0 0 0 15.5 2M20 20v-5h-5"/></svg>
+        </button>
+        <button class="secondary-button" id="nativePageButton" type="button">Chrome 扩展程序</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="toolbar" aria-label="筛选和排序">
+        <label class="search-box">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+          <input id="searchInput" type="search" placeholder="搜索名称、描述或 ID" autocomplete="off" />
+          <kbd>/</kbd>
+        </label>
+        <div class="filter-tabs" role="tablist" aria-label="状态筛选">
+          <button class="filter-tab active" type="button" data-filter="all">全部</button>
+          <button class="filter-tab" type="button" data-filter="enabled">使用中</button>
+          <button class="filter-tab" type="button" data-filter="disabled">已停用</button>
+        </div>
+        <label class="sort-control">
+          <span>排序</span>
+          <select id="sortSelect">
+            <option value="name-asc">名称 A-Z</option>
+            <option value="name-desc">名称 Z-A</option>
+            <option value="created-desc">创建时间：最新</option>
+            <option value="created-asc">创建时间：最早</option>
+            <option value="updated-desc">更新时间：最新</option>
+            <option value="updated-asc">更新时间：最早</option>
+          </select>
+        </label>
+      </section>
+
+      <section class="notice" id="timeNotice">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+        <span>Chrome 不提供安装日期。创建时间从本管理器首次发现扩展时记录，更新时间在检测到版本变化时更新。</span>
+        <button id="dismissNotice" type="button" aria-label="关闭提示">×</button>
+      </section>
+
+      <section class="content-heading">
+        <h2 id="listTitle">全部扩展</h2>
+        <span id="resultCount"></span>
+      </section>
+      <div class="extension-list" id="extensionList" aria-live="polite"></div>
+      <div class="empty-state" id="emptyState" hidden>
+        <div class="empty-icon">⌕</div>
+        <h2>没有找到扩展</h2>
+        <p>换个关键词或筛选条件试试。</p>
+      </div>
+    </main>
+
+    <dialog id="detailDialog">
+      <div class="dialog-header">
+        <div class="dialog-extension">
+          <img id="dialogIcon" alt="" />
+          <div><h2 id="dialogName"></h2><p id="dialogVersion"></p></div>
+        </div>
+        <button class="icon-button" id="closeDialog" type="button" aria-label="关闭">×</button>
+      </div>
+      <p class="dialog-description" id="dialogDescription"></p>
+      <dl class="detail-grid">
+        <div><dt>扩展 ID</dt><dd id="dialogId"></dd></div>
+        <div><dt>安装来源</dt><dd id="dialogInstallType"></dd></div>
+        <div><dt>创建记录</dt><dd id="dialogCreated"></dd></div>
+        <div><dt>更新记录</dt><dd id="dialogUpdated"></dd></div>
+        <div><dt>主页</dt><dd id="dialogHomepage"></dd></div>
+        <div><dt>权限</dt><dd id="dialogPermissions"></dd></div>
+      </dl>
+    </dialog>
+
+    <div class="toast" id="toast" role="status"></div>
+    <script src="dashboard.js"></script>
+  </body>
+</html>

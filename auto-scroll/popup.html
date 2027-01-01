@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>网页自动下拉</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h2>自动下拉助手</h2>
+      <span id="statusBadge" class="badge">就绪</span>
+    </div>
+
+    <div class="form-group">
+      <label for="pagesInput">下拉页数（次）</label>
+      <input type="number" id="pagesInput" value="100" min="1" step="1">
+    </div>
+
+    <div class="form-group">
+      <label for="intervalInput">基准翻页间隔（秒）</label>
+      <input type="number" id="intervalInput" value="4" min="0.5" step="0.5">
+      <span class="tip">每次执行上下随机浮动 1~3 秒</span>
+    </div>
+
+    <div class="status-box" id="statusBox">
+      当前状态：<span id="statusText">等待开始</span>
+    </div>
+
+    <div class="btn-group">
+      <button id="startBtn" class="btn btn-primary">开始滚动</button>
+      <button id="stopBtn" class="btn btn-danger" disabled>停止滚动</button>
+    </div>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>

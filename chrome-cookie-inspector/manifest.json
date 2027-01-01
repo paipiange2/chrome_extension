@@ -1,0 +1,12 @@
+{
+  "manifest_version": 3,
+  "name": "Cookie Inspector · 拍片哥",
+  "version": "1.0.0",
+  "description": "本地查看当前网页的 Cookie，按网站授权，不上传数据。",
+  "permissions": ["activeTab", "cookies"],
+  "optional_host_permissions": ["http://*/*", "https://*/*"],
+  "action": {
+    "default_title": "Cookie Inspector",
+    "default_popup": "popup.html"
+  }
+}
