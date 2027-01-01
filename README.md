@@ -45,7 +45,7 @@
 
 1. 下载或克隆本项目到本地：
    ```bash
-   git clone https://github.com/paipiange/chrome_extension.git
+   git clone https://github.com/paipiange2/chrome_extension.git
    ```
 2. 打开 Chrome 谷歌浏览器（或 Edge、Brave 等基于 Chromium 的浏览器），在地址栏访问：
    ```
