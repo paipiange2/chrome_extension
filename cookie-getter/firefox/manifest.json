@@ -1,0 +1,23 @@
+{
+  "manifest_version": 3,
+  "name": "Cookie 获取查看器",
+  "version": "1.2.0",
+  "description": "获取、查看与复制当前网站的 Cookie，支持按名称筛选与隐私窗口对照",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "cookie-getter@local.firefox",
+      "strict_min_version": "109.0"
+    }
+  },
+  "permissions": ["cookies", "activeTab"],
+  "host_permissions": ["<all_urls>"],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Cookie 获取查看器"
+  },
+  "icons": {
+    "16": "icon.png",
+    "48": "icon.png",
+    "128": "icon.png"
+  }
+}

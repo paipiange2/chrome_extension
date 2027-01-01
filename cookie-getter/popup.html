@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <style>
+    body {
+      width: 480px;
+      padding: 16px;
+      font-family: "Microsoft YaHei", "Segoe UI", Arial, sans-serif;
+      font-size: 13px;
+      color: #333;
+      background: #fff;
+    }
+    h2 {
+      margin: 0 0 12px;
+      font-size: 16px;
+      color: #1a73e8;
+      border-bottom: 1px solid #e0e0e0;
+      padding-bottom: 8px;
+    }
+    .btn {
+      display: inline-block;
+      background: #1a73e8;
+      color: #fff;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 13px;
+      margin-bottom: 12px;
+    }
+    .btn:hover {
+      background: #1557b0;
+    }
+    .btn-copy {
+      background: #34a853;
+      margin-left: 8px;
+    }
+    .btn-copy:hover {
+      background: #2d8e47;
+    }
+    .btn-extract {
+      background: #ea8600;
+    }
+    .btn-extract:hover {
+      background: #cc7400;
+    }
+    .btn-sm {
+      padding: 4px 10px;
+      font-size: 12px;
+      margin-bottom: 0;
+    }
+    .cookie-block {
+      margin-top: 10px;
+    }
+    .cookie-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+    .cookie-label {
+      font-weight: bold;
+      font-size: 12px;
+      color: #555;
+    }
+    .result.empty {
+      color: #999;
+    }
+    .section-label {
+      font-weight: bold;
+      font-size: 12px;
+      color: #555;
+      margin: 14px 0 6px;
+      display: flex;
+      align-items: center;
+    }
+    .section-label::before {
+      content: "";
+      display: inline-block;
+      width: 4px;
+      height: 14px;
+      background: #1a73e8;
+      margin-right: 8px;
+      border-radius: 2px;
+    }
+    textarea {
+      width: 100%;
+      min-height: 70px;
+      resize: vertical;
+      border: 1px solid #e0e0e0;
+      border-radius: 4px;
+      padding: 8px;
+      font-family: Consolas, Monaco, monospace;
+      font-size: 12px;
+      box-sizing: border-box;
+      line-height: 1.5;
+    }
+    textarea:focus {
+      outline: none;
+      border-color: #1a73e8;
+      box-shadow: 0 0 0 2px rgba(26, 115, 232, 0.2);
+    }
+    input[type="text"] {
+      border: 1px solid #e0e0e0;
+      border-radius: 4px;
+      padding: 7px 8px;
+      font-size: 12px;
+      box-sizing: border-box;
+      font-family: Consolas, Monaco, monospace;
+    }
+    input[type="text"]:focus {
+      outline: none;
+      border-color: #1a73e8;
+      box-shadow: 0 0 0 2px rgba(26, 115, 232, 0.2);
+    }
+    .field-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .field-row label {
+      flex: none;
+      width: 84px;
+      font-size: 12px;
+      color: #555;
+    }
+    .field-row input {
+      flex: 1;
+      min-width: 0;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid #e0e0e0;
+      margin: 14px 0;
+    }
+    .result {
+      background: #f7f9fc;
+      border: 1px solid #e0e0e0;
+      border-radius: 4px;
+      padding: 10px;
+      min-height: 60px;
+      word-break: break-all;
+      white-space: pre-wrap;
+      font-family: Consolas, Monaco, monospace;
+      font-size: 12px;
+      line-height: 1.6;
+    }
+    .status {
+      margin: 8px 0;
+      padding: 6px 10px;
+      border-radius: 4px;
+      display: none;
+    }
+    .status.success {
+      display: block;
+      background: #e6f4ea;
+      color: #137333;
+    }
+    .status.error {
+      display: block;
+      background: #fce8e6;
+      color: #c5221f;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 12px;
+    }
+    th, td {
+      border: 1px solid #e0e0e0;
+      padding: 6px 8px;
+      text-align: left;
+      word-break: break-all;
+    }
+    th {
+      background: #f1f3f4;
+      width: 120px;
+    }
+    td {
+      font-family: Consolas, Monaco, monospace;
+    }
+    .status.warning {
+      display: block;
+      background: #fef7e0;
+      color: #b06000;
+    }
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #e0e0e0;
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+    }
+    .top-bar h2 {
+      margin: 0;
+      padding: 0;
+      border: none;
+    }
+    .badges {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .badge {
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 10px;
+      background: #e8f0fe;
+      color: #1967d2;
+      font-weight: bold;
+      white-space: nowrap;
+    }
+    .badge.incognito {
+      background: #202124;
+      color: #ffffff;
+    }
+    .badge.count {
+      background: #e6f4ea;
+      color: #137333;
+    }
+    .tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 12px;
+      background: #f1f3f4;
+      padding: 4px;
+      border-radius: 6px;
+    }
+    .tab-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: #5f6368;
+      padding: 7px 10px;
+      border-radius: 4px;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .tab-btn:hover {
+      color: #1a73e8;
+    }
+    .tab-btn.active {
+      background: #ffffff;
+      color: #1a73e8;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+    }
+    .row-between {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .pill-group {
+      display: flex;
+      gap: 6px;
+    }
+    .pill-btn {
+      border: 1px solid #dadce0;
+      background: #f8f9fa;
+      color: #3c4043;
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .pill-btn:hover {
+      border-color: #1a73e8;
+      color: #1a73e8;
+    }
+    .pill-btn.active {
+      background: #1a73e8;
+      border-color: #1a73e8;
+      color: #ffffff;
+    }
+    .link-btn {
+      border: none;
+      background: transparent;
+      color: #1a73e8;
+      font-size: 12px;
+      cursor: pointer;
+      padding: 0 2px;
+    }
+    .link-btn:hover {
+      text-decoration: underline;
+    }
+    .detect-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 4px;
+      font-size: 11px;
+      color: #5f6368;
+    }
+    .detect-tag {
+      font-weight: bold;
+      color: #1a73e8;
+    }
+    .detect-tag.err {
+      color: #c5221f;
+    }
+    textarea.drag-over {
+      border-color: #1a73e8;
+      background: #e8f0fe;
+    }
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px 10px;
+      margin: 10px 0;
+      padding: 8px 10px;
+      background: #f8f9fa;
+      border: 1px solid #e0e0e0;
+      border-radius: 4px;
+    }
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: #3c4043;
+      cursor: pointer;
+      user-select: none;
+    }
+    .check-item input {
+      margin: 0;
+      cursor: pointer;
+    }
+    .btn-outline {
+      background: #ffffff;
+      color: #3c4043;
+      border: 1px solid #dadce0;
+    }
+    .btn-outline:hover {
+      background: #f1f3f4;
+    }
+    .btn-danger {
+      background: #ffffff;
+      color: #c5221f;
+      border: 1px solid #f28b82;
+    }
+    .btn-danger:hover {
+      background: #fce8e6;
+    }
+    .btn-danger.confirming {
+      background: #c5221f;
+      color: #ffffff;
+      border-color: #c5221f;
+    }
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .btn-row .btn {
+      margin-bottom: 0;
+    }
+    .import-table-wrap {
+      display: none;
+      max-height: 220px;
+      overflow: auto;
+      border: 1px solid #e0e0e0;
+      border-radius: 4px;
+      margin-top: 8px;
+    }
+    .import-table-wrap table {
+      margin-top: 0;
+      font-size: 11px;
+    }
+    .import-table-wrap th {
+      width: auto;
+      position: sticky;
+      top: 0;
+    }
+    .val-cell {
+      max-width: 135px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .flags-cell {
+      font-family: "Microsoft YaHei", "Segoe UI", Arial, sans-serif;
+    }
+    .tag-ok { color: #137333; font-weight: bold; }
+    .tag-fail { color: #c5221f; font-weight: bold; }
+    .tag-skip { color: #b06000; font-weight: bold; }
+    .tag-info { color: #1a73e8; font-weight: bold; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="top-bar">
+    <h2>Cookie 获取与导入器</h2>
+    <div class="badges">
+      <span id="storeBadge" class="badge">普通窗口</span>
+      <span id="countBadge" class="badge count">读取中...</span>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button type="button" id="tabBtnGet" class="tab-btn active">获取 / 提取 Cookie</button>
+    <button type="button" id="tabBtnImport" class="tab-btn">导入 / 管理 Cookie</button>
+  </div>
+
+  <div id="panelGet">
+    <div class="section-label">自动获取当前网站 Cookie</div>
+    <div class="field-row">
+      <label>Cookie 名称</label>
+      <input type="text" id="cookieNames" value="" placeholder="留空获取全部，或填要提取的名称，如 sessionid, token">
+    </div>
+    <div>
+      <button id="getBtn" class="btn">获取 Cookie</button>
+      <button id="copyBtn" class="btn btn-copy">复制结果</button>
+    </div>
+
+    <div class="section-label">粘贴 Cookie 字符串提取</div>
+    <textarea id="cookieInput" placeholder="粘贴 Cookie 字符串，如：sessionid=xxx; token=yyy; ..."></textarea>
+    <div style="margin-top: 8px;">
+      <button id="extractBtn" class="btn btn-extract">提取 Cookie</button>
+    </div>
+
+    <div id="status" class="status"></div>
+    <div id="result" class="result">点击"获取 Cookie"按钮开始获取，或粘贴 Cookie 后点击"提取 Cookie"</div>
+    <div id="dualResult" style="display:none;">
+      <div class="cookie-block">
+        <div class="cookie-head">
+          <span class="cookie-label">隐私窗口</span>
+          <button id="copyPrivateBtn" class="btn btn-copy btn-sm">复制</button>
+        </div>
+        <div id="resultPrivate" class="result"></div>
+      </div>
+      <div class="cookie-block">
+        <div class="cookie-head">
+          <span class="cookie-label">普通窗口</span>
+          <button id="copyNormalBtn" class="btn btn-copy btn-sm">复制</button>
+        </div>
+        <div id="resultNormal" class="result"></div>
+      </div>
+    </div>
+    <table id="detailTable" style="display:none;">
+      <thead>
+        <tr><th id="winCol" style="display:none;">窗口</th><th>Cookie 名</th><th>值</th></tr>
+      </thead>
+      <tbody id="detailBody"></tbody>
+    </table>
+  </div>
+
+  <div id="panelImport" style="display:none;">
+    <div class="row-between">
+      <div class="section-label" style="margin:0;">目标站点</div>
+      <div class="pill-group">
+        <button type="button" id="presetTabBtn" class="pill-btn active">当前标签页</button>
+      </div>
+    </div>
+    <div class="field-row" style="margin-bottom:12px;">
+      <input type="text" id="importTargetUrl" value="" placeholder="输入目标站点，例如：https://example.com/">
+    </div>
+
+    <div class="row-between">
+      <div class="section-label" style="margin:0;">粘贴或拖入 Cookie</div>
+      <div>
+        <button type="button" id="loadFileBtn" class="link-btn">读取文件</button>
+        <span style="color:#dadce0;">|</span>
+        <button type="button" id="clearImportInputBtn" class="link-btn">清空输入</button>
+        <input type="file" id="fileInput" class="hidden" accept=".json,.txt,application/json,text/plain">
+      </div>
+    </div>
+    <textarea
+      id="importCookieInput"
+      style="min-height:96px;"
+      placeholder="支持粘贴或拖入 .json / .txt 文件：&#10;1) Cookie 字符串：session=xxx; csrftoken=yyy&#10;2) JSON 数组（EditThisCookie / Cookie-Editor / Playwright）&#10;3) Netscape cookies.txt 格式"
+    ></textarea>
+    <div class="detect-bar">
+      <span id="detectInfo">等待输入 Cookie</span>
+      <span>支持拖放文件导入</span>
+    </div>
+
+    <div class="options-grid">
+      <label class="check-item" title="切换账号时建议勾选，防止残留旧登录态">
+        <input type="checkbox" id="clearBeforeImport">
+        <span>导入前清空旧 Cookie</span>
+      </label>
+      <label class="check-item" title="对纯字符串 Cookie 写入目标站点域（如 .example.com），子域名可共享">
+        <input type="checkbox" id="shareSubdomains" checked>
+        <span>共享子域名 (.domain)</span>
+      </label>
+      <label class="check-item" title="忽略 JSON/Netscape 原域名，全部写入上方目标站点">
+        <input type="checkbox" id="overrideDomain">
+        <span>强制绑定目标域名</span>
+      </label>
+      <label class="check-item" title="导入成功后自动刷新已有目标页，或新标签打开目标站点">
+        <input type="checkbox" id="autoRefresh" checked>
+        <span>导入后刷新 / 打开站点</span>
+      </label>
+    </div>
+
+    <div class="btn-row">
+      <button type="button" id="importBtn" class="btn" style="flex:1;">一键导入 Cookie</button>
+      <button type="button" id="previewImportBtn" class="btn btn-outline">预览解析</button>
+    </div>
+
+    <div class="section-label" style="margin-top:8px;">目标站点当前 Cookie 管理</div>
+    <div class="btn-row">
+      <button type="button" id="inspectSiteBtn" class="btn btn-outline btn-sm">查看当前 Cookie</button>
+      <button type="button" id="exportJsonBtn" class="btn btn-outline btn-sm">复制 JSON</button>
+      <button type="button" id="exportHeaderBtn" class="btn btn-outline btn-sm">复制字符串</button>
+      <button type="button" id="clearSiteBtn" class="btn btn-danger btn-sm">清空站点 Cookie</button>
+    </div>
+
+    <div id="importStatus" class="status" style="white-space:pre-wrap;"></div>
+
+    <div id="importTableWrap" class="import-table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>名称</th>
+            <th>值</th>
+            <th>域名</th>
+            <th>属性</th>
+            <th>状态</th>
+          </tr>
+        </thead>
+        <tbody id="importDetailBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script src="cookie-parser.js"></script>
+  <script src="popup.js"></script>
+  <script src="import.js"></script>
+</body>
+</html>
