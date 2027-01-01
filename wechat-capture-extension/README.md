@@ -2,11 +2,13 @@
 
 **当前版本：1.4.0（新增一键转 HTML 文件）**。无后端、无账号、无费用，完整源码可本地修改。
 
+🔗 **开源地址**：[https://github.com/paipiange2/chrome_extension](https://github.com/paipiange2/chrome_extension)
+
 ## 效果展示
 
 一键长截图（横向贴图逐张保存 + 长文章滚动拼接）：
 
-![长截图示例](https://raw.githubusercontent.com/paipiange/chrome_extension/main/wechat-capture-extension/demo/screenshot-demo.png)
+![长截图示例](https://raw.githubusercontent.com/paipiange2/chrome_extension/main/wechat-capture-extension/demo/screenshot-demo.png)
 
 一键转 Word / HTML 文档（标题 + 正文段落 + 内嵌图片）：
 

@@ -2,6 +2,8 @@
 
 一个专为中文用户制作的 Chrome 书签整理工作台。默认本地运行，无需账户、模型 API Key 或订阅。这里的智能分类和搜索使用本地站点/关键词规则及中文同义词，不是在线大模型。
 
+🔗 **开源地址**：[https://github.com/paipiange2/chrome_extension](https://github.com/paipiange2/chrome_extension)
+
 ## 30 秒安装
 
 1. 下载并解压 ZIP，找到 **paipiange-bookmarks** 文件夹（里面必须直接包含 `manifest.json`）。

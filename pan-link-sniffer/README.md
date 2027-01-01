@@ -2,6 +2,8 @@
 
 一款强大、智能且轻量的 Chrome 谷歌浏览器扩展，专为快速提取并直接打开网页中的各类网盘链接而设计。无论是贴吧、论坛、知乎、微信文章、资源网站还是博客，插件都能自动识别夸克网盘、百度网盘、阿里云盘等各类链接与对应提取码，用户直接点击即可直达。
 
+🔗 **开源地址**：[https://github.com/paipiange2/chrome_extension](https://github.com/paipiange2/chrome_extension)
+
 ---
 
 ## ✨ 核心特性
