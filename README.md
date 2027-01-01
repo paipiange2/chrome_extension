@@ -10,6 +10,15 @@
 | :--- | :--- | :--- | :--- |
 | **[`pan-link-sniffer`](./pan-link-sniffer)** | **网盘链接助手** | 智能嗅探网页中网盘链接与提取码，支持一键直达与提取码自动复制 | ✅ 已就绪 |
 | **[`wechat-capture-extension`](./wechat-capture-extension)** | **公众号一键长截图** | 微信公众号长文章滚动逐屏截图拼接，横向轮播贴图逐张截图，支持导出文案 TXT，纯本地运行 | ✅ 已就绪 |
+| **[`paipiange-bookmarks`](./paipiange-bookmarks)** | **拍片哥 AI 收藏夹管家** | 本地规则智能分类、重复书签检测、搜索与整理预览，确认后移动并自动备份，支持一键撤销，不上传收藏夹 | ✅ 已就绪 |
+
+---
+
+## 🤖 一句话让 Agent 帮你安装
+
+把下面这句话直接发给你的 AI Agent（如 WorkBuddy、Claude Code、Cursor 等），它会自动克隆仓库并完成安装：
+
+> 请帮我安装 Chrome 插件：把 https://github.com/paipiange2/chrome_extension.git 克隆到本地，用浏览器打开 `chrome://extensions/` 并开启右上角「开发者模式」，点击「加载已解压的扩展程序」，依次选择 `pan-link-sniffer`、`wechat-capture-extension`、`paipiange-bookmarks` 三个文件夹，最后确认三个扩展都已加载并启用，并简要告诉我每个插件的用法。
 
 ---
 
@@ -57,6 +66,30 @@
 
 ---
 
+## 🗂️ 新插件：拍片哥 AI 收藏夹管家 (Paipiange Bookmarks)
+
+一个默认本地运行的 Chrome 书签整理工作台：用本地站点/关键词规则与中文同义词完成智能分类、重复检测、搜索和整理预览，先确认再移动，自带 HTML 备份与一键撤销。无需账户、模型 API Key 或联网，不上传收藏夹。
+
+### ✨ 核心特性
+
+- **🧠 本地智能分类与中文搜索**：内置 GitHub 开源、AI 工具、编程文档、视频设计、运营商业、知识阅读、日常生活、待确认等分类，按域名 + 关键词打分；支持「做视频」「写代码」「人工智能」「做短剧」等口语化同义词搜索。
+- **🔁 重复收藏检测**：只识别 URL 完全相同的书签，标出保留候选与重复待处理项，只做标记和移动，从不删除。
+- **👀 预览确认后再修改**：展开每组明细核对并选择目标位置，确认后自动下载当前收藏夹的 HTML 备份，再在目标位置新建「拍片哥 · 整理」文件夹移动选中书签，原文件夹与其他书签保持不动。
+- **↩️ 事务日志与一键撤销**：记录每项的旧目录、旧顺序与新位置，可恢复原层级与顺序；同步冲突、手动改动过的书签会被跳过并提示，只移除本次生成且仍为空的目录。
+- **🔗 可选链接失效检测**：每次最多 50 项，需主动勾选并在 Chrome 授权弹窗中批准对应域名后才发送不携带凭据（`credentials: omit`）的 HEAD 请求，不跟随跳转；自动跳过带参数、凭证、自定义端口、非 HTTP(S)、内网及敏感路径的链接。
+- **🔒 隐私优先**：仅申请 `bookmarks`、`storage` 权限，网站访问权限为可选且用后即撤，无远程代码、无埋点；导出的备份 HTML 含个人书签，请自行妥善保存。
+
+### 🚀 安装方法
+
+1. 按上方步骤克隆本项目到本地；打开 Chrome（109+）访问 `chrome://extensions/`。
+2. 打开右上角 **「开发者模式」**，点击左上角 **「加载已解压的扩展程序」**。
+3. 选择本项目中的 `paipiange-bookmarks` 文件夹。
+4. 点击工具栏上的插件图标，即可在新标签页打开收藏夹管家工作台。
+
+> 本地开发版，未上架 Chrome 应用商店；详细用法、权限说明与验收范围见 [`paipiange-bookmarks/README.md`](./paipiange-bookmarks/README.md) 与 [`paipiange-bookmarks/TEST-REPORT.md`](./paipiange-bookmarks/TEST-REPORT.md)。
+
+---
+
 ## 🛠️ 本地测试与校验
 
 插件包含单元测试与语法校验，在根目录执行测试：
@@ -67,6 +100,9 @@ node pan-link-sniffer/test/test-extractor.js
 
 # 验证 Manifest 配置与 JavaScript 语法
 node pan-link-sniffer/test/test-manifest.js
+
+# 收藏夹管家：分类、搜索、备份转义与事务撤销测试
+node --test paipiange-bookmarks/tests/*.test.mjs
 ```
 
 ---
