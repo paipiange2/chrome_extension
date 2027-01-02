@@ -12,6 +12,7 @@ yarn-error.log*
 # Editor & IDEs
 .idea/
 .vscode/
+.workbuddy/
 *.suo
 *.ntvs*
 *.njsproj
