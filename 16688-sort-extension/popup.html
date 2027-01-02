@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>16688 有货低价优先</title>
+<style>
+  body { width: 240px; margin: 0; padding: 14px; font: 13px/1.6 -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; color: #111827; }
+  h1 { font-size: 15px; margin: 0 0 4px; }
+  p { margin: 0 0 10px; color: #6b7280; font-size: 12px; }
+  label { display: block; padding: 5px 0; cursor: pointer; }
+  .group { border-top: 1px solid #e5e7eb; padding-top: 8px; margin-top: 8px; }
+  .group b { display: block; margin-bottom: 2px; }
+  .source { margin: 10px 0 0; padding-top: 8px; border-top: 1px solid #e5e7eb; font-size: 12px; }
+  .source a { color: #2563eb; text-decoration: none; }
+  .source a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+  <h1>16688 有货低价优先</h1>
+  <p>打开 16688 商品列表自动排序，翻页/下拉加载后会自动重排。</p>
+  <label><input type="checkbox" id="enabled"> 启用自动排序</label>
+  <div class="group">
+    <b>排序方式</b>
+    <label><input type="radio" name="mode" value="stock-price"> 有货在前，价格低在前（推荐）</label>
+    <label><input type="radio" name="mode" value="price"> 只按价格低到高</label>
+    <label><input type="radio" name="mode" value="stock-sales"> 有货在前，销量高在前</label>
+  </div>
+  <div class="group">
+    <label><input type="checkbox" id="dimOutOfStock"> 缺货商品变灰沉底</label>
+    <label><input type="checkbox" id="museOnly"> 只看 Muse 商品</label>
+  </div>
+  <p class="source"><a href="https://github.com/paipiange2/chrome_extension" target="_blank" rel="noopener noreferrer">★ GitHub 开源地址 ↗</a></p>
+  <script src="popup.js"></script>
+</body>
+</html>

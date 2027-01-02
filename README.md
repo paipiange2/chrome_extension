@@ -21,6 +21,7 @@
 | **[`http-request`](./http-request)** | **HTTP 调试助手** | 浏览器内快速发送 GET / POST 请求并格式化 JSON 响应 | ✅ 已就绪 |
 | **[`x-full-copy`](./x-full-copy)** | **X 全文复制助手** | 一键复制 X / Twitter 帖子与长文章正文、配图，支持富文本 / Markdown / 离线 HTML | ✅ 已就绪 |
 | **[`x-article-importer`](./x-article-importer)** | **X 图文导入助手** | 将 HTML / Markdown / ZIP 图文导入 X Articles 草稿并自动上传配图，发布由你确认 | 🧪 v0.1.0 |
+| **[`16688-sort-extension`](./16688-sort-extension)** | **16688 有货低价优先** | 在 16688 商品列表自动排序：有货优先、低价优先、缺货沉底，支持只看指定品牌、翻页重排与恢复原序，纯本地无网络请求 | ✅ 已就绪 |
 
 ---
 
@@ -28,7 +29,7 @@
 
 把下面这句话直接发给你的 AI Agent（如 WorkBuddy、Claude Code、Cursor 等），它会自动克隆仓库并完成安装：
 
-> 请帮我安装 Chrome 插件：把 https://github.com/paipiange2/chrome_extension.git 克隆到本地，用浏览器打开 `chrome://extensions/` 并开启右上角「开发者模式」，点击「加载已解压的扩展程序」，依次选择 `pan-link-sniffer`、`wechat-capture-extension`、`paipiange-bookmarks`、`auto-scroll`、`md2html`、`google_chajian_guanjia`、`chrome-cookie-inspector`、`cookie-getter`、`http-request`、`x-full-copy`、`x-article-importer` 文件夹，最后确认这些扩展都已加载并启用，并简要告诉我每个插件的用法。
+> 请帮我安装 Chrome 插件：把 https://github.com/paipiange2/chrome_extension.git 克隆到本地，用浏览器打开 `chrome://extensions/` 并开启右上角「开发者模式」，点击「加载已解压的扩展程序」，依次选择 `pan-link-sniffer`、`wechat-capture-extension`、`paipiange-bookmarks`、`auto-scroll`、`md2html`、`google_chajian_guanjia`、`chrome-cookie-inspector`、`cookie-getter`、`http-request`、`x-full-copy`、`x-article-importer`、`16688-sort-extension` 文件夹，最后确认这些扩展都已加载并启用，并简要告诉我每个插件的用法。
 
 ---
 
@@ -110,6 +111,7 @@
 - **[`http-request`](./http-request)** — **HTTP 调试助手**：在浏览器内快速发送 GET / POST 请求，支持常见 Content-Type，并格式化 JSON 响应。
 - **[`x-full-copy`](./x-full-copy)** — **X 全文复制助手**：一键复制 X / Twitter 帖子和长文章正文、配图与来源，支持富文本、Markdown、纯文本和离线 HTML 导出，不发送 Cookie、无需 API Key。
 - **[`x-article-importer`](./x-article-importer)** — **X 图文导入助手**（v0.1.0）：把 HTML / Markdown / ZIP 图文包导入 X Articles 草稿并自动上传配图，发布由你确认。
+- **[`16688-sort-extension`](./16688-sort-extension)** — **16688 有货低价优先**：在 16688 商品列表按「有货优先 → 低价优先」自动排序，缺货商品变灰沉底，支持翻页 / 下拉加载后自动重排与一键恢复原序；仅申请 `storage` 权限，无网络请求。
 
 ---
 
